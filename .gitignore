@@ -9,3 +9,8 @@ build
 tsconfig.tsbuildinfo
 # Sentry Config File
 .env.sentry-build-plugin
+
+# Đồ án MAN104
+.claire/
+repomix-output.xml
+.env
