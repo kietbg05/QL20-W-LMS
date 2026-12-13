@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, use, useCallback, useEffect, useRef, useState } from "react";
+import { FormEvent, type ReactNode, use, useCallback, useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { AuthModal } from "@/components/AuthModal";
 import { Button } from "@/components/ui/button";
@@ -214,6 +214,16 @@ function QuizPanel({ quiz, token }: { quiz: QuizSummary; token: string }) {
   );
 }
 
+// Render **bold** spans from AI replies as <strong>, without HTML injection.
+// Paired markers become bold; any leftover unpaired "**" is dropped.
+function renderBold(text: string): ReactNode[] {
+  return text.split(/\*\*([\s\S]+?)\*\*/).map((part, i) =>
+    i % 2 === 1
+      ? <strong key={i} className="font-semibold">{part}</strong>
+      : part.replaceAll("**", "")
+  );
+}
+
 function ChatPanel({ courseId, token }: { courseId: string; token: string }) {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState("");
@@ -256,7 +266,7 @@ function ChatPanel({ courseId, token }: { courseId: string; token: string }) {
         {messages.length === 0 && <p className="text-sm text-slate-500">Hỏi bất cứ điều gì về nội dung khóa học.</p>}
         {messages.map((m, i) => (
           <div key={i} className={`whitespace-pre-wrap rounded-lg px-3 py-2 text-sm ${m.role === "user" ? "ml-8 bg-indigo-50 text-slate-900" : "mr-8 bg-slate-100 text-slate-800"}`}>
-            {m.content}
+            {m.role === "assistant" ? renderBold(m.content) : m.content}
           </div>
         ))}
         {sending && <p className="text-sm text-slate-500">Đang trả lời...</p>}
